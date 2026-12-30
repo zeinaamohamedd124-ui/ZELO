@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZELO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f7b66e;color:#222;text-align:center}
+.page{display:none;min-height:100vh;padding:25px 15px}
+.page.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.home{background:#493326;color:white}
+h1{font-size:60px;color:#d9df9b;margin:10px}
+button{border:0;border-radius:12px;padding:15px;margin:7px;font-size:18px;cursor:pointer}
+.start{background:#87944c;color:white;width:220px}
+.card{background:white;color:#222;padding:20px;border-radius:18px;width:100%;max-width:440px}
+.cat{width:90%;max-width:340px}
+.religion{background:#fff4df}
+.science{background:#f5b4d0}
+.mixed{background:#ffbd75}
+.level,.answer{background:#f5a34c;width:100%;max-width:340px}
+.locked{background:#bbb}
+.good{background:#77b77b}
+.bad{background:#df7770}
+.back{background:#493326;color:white}
+#feedback{min-height:25px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<section id="home" class="page active home">
+<h1>ZELO</h1>
+<p>اختبر ذكاءك.. وتحدى نفسك</p>
+<p>KNOWLEDGE • CHALLENGE • FUN</p>
+<button class="start" onclick="show('categories')">ابدأ</button>
+</section>
+
+<section id="categories" class="page">
+<h2>اختاري قسم الأسئلة</h2>
+<button class="cat religion" onclick="choose('religion')">أسئلة عن الدين 🤍</button>
+<button class="cat science" onclick="choose('science')">أسئلة عن العلم 🌸</button>
+<button class="cat mixed" onclick="choose('mixed')">أسئلة متنوعة 🧡</button>
+<button class="back" onclick="show('home')">رجوع</button>
+</section>
+
+<section id="terms" class="page">
+<div class="card">
+<h2>شروط اللعبة</h2>
+<p>كل مستوى فيه 10 أسئلة.</p>
+<p>الإجابة الصحيحة +1 نقطة.</p>
+<p>الإجابة الخاطئة -1 نقطة.</p>
+<p>تحتاجين 7 نقاط لفتح المستوى التالي.</p>
+<button style="background:#69aa6c;color:white" onclick="levels()">موافقة</button>
+<button style="background:#d66;color:white" onclick="show('categories')">رفض</button>
+</div>
+</section>
+
+<section id="levels" class="page">
+<h2 id="categoryTitle"></h2>
+<div id="levelButtons"></div>
+<button class="back" onclick="show('categories')">رجوع</button>
+</section>
+
+<section id="game" class="page">
+<div class="card">
+<p id="questionNumber"></p>
+<p id="score"></p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" class="start" style="display:none" onclick="nextQuestion()">التالي</button>
+</div>
+</section>
+
+<section id="result" class="page">
+<div class="card">
+<h2>نتيجة ZELO 🏆</h2>
+<h2 id="resultScore"></h2>
+<p id="resultMessage"></p>
+<button id="unlock" class="start" style="display:none" onclick="openNext()">فتح المستوى التالي</button>
+<button class="back" onclick="levels()">المستويات</button>
+</div>
+</section>
+
+<script>
+const data={
+religion:[
+["كم عدد أركان الإسلام؟",["ثلاثة","خمسة","سبعة"],1],
+["ما أول سورة في المصحف؟",["الفاتحة","البقرة","الإخلاص"],0],
+["ما كتاب المسلمين؟",["التوراة","القرآن الكريم","الإنجيل"],1],
+["كم عدد الصلوات المفروضة؟",["ثلاث","أربع","خمس"],2],
+["ما شهر الصيام؟",["رجب","رمضان","شعبان"],1],
+["من خاتم الأنبياء؟",["موسى","عيسى","محمد ﷺ"],2],
+["ما قبلة المسلمين؟",["الكعبة","الأقصى","المسجد النبوي"],0],
+["ما أطول سورة؟",["آل عمران","البقرة","النساء"],1],
+["ما أقصر سورة؟",["الكوثر","العصر","الفلق"],0],
+["من أم النبي محمد؟",["آمنة","خديجة","حفصة"],0]
+],
+science:[
+["ما الكوكب الأحمر؟",["المريخ","الزهرة","زحل"],0],
+["ما الرمز الكيميائي للماء؟",["H2O","CO2","O2"],0],
+["ما مركز المجموعة الشمسية؟",["الشمس","الأرض","القمر"],0],
+["ما أكبر كواكب المجموعة الشمسية؟",["المشتري","الأرض","زحل"],0],
+["ما وحدة قياس القوة؟",["نيوتن","واط","جول"],0],
+["ما العضو الذي يضخ الدم؟",["القلب","الرئة","المعدة"],0],
+["ما الغاز الذي تمتصه النباتات؟",["ثاني أكسيد الكربون","الأكسجين","الهيدروجين"],0],
+["كم عدد حجرات القلب؟",["أربع","ثلاث","خمس"],0],
+["ما وحدة قياس التيار؟",["الأمبير","الفولت","الأوم"],0],
+["ما أكبر عضو في الجسم؟",["الجلد","القلب","الكبد"],0]
+],
+mixed:[
+["ما عاصمة مصر؟",["القاهرة","الإسكندرية","بورسعيد"],0],
+["كم عدد أيام الأسبوع؟",["7","5","10"],0],
+["ما أكبر محيط؟",["الهادي","الأطلسي","الهندي"],0],
+["ما عاصمة فرنسا؟",["باريس","روما","مدريد"],0],
+["ما أكبر قارة؟",["آسيا","أوروبا","أستراليا"],0],
+["ما اللغة الرسمية في البرازيل؟",["البرتغالية","الإسبانية","الإنجليزية"],0],
+["كم عدد حروف العربية؟",["28","26","30"],0],
+["ما عاصمة اليابان؟",["طوكيو","بكين","سيول"],0],
+["من رسم الموناليزا؟",["دافنشي","بيكاسو","فان جوخ"],0],
+["ما لون الزمرد؟",["أخضر","أحمر","أزرق"],0]
+]
+};
+
+let category="",level=1,index=0,points=0;
+let unlocked={religion:1,science:1,mixed:1};
+let questions=[];
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+function choose(c){
+category=c;
+show("terms");
+}
+function levels(){
+show("levels");
+let names={religion:"أسئلة الدين",science:"أسئلة العلم",mixed:"أسئلة متنوعة"};
+document.getElementById("categoryTitle").textContent=names[category];
+let box=document.getElementById("levelButtons");
+box.innerHTML="";
+for(let i=1;i<=5;i++){
+let b=document.createElement("button");
+b.className="level";
+b.textContent=i<=unlocked[category]?"🔓 المستوى "+i:"🔒 المستوى "+i;
+b.disabled=i>unlocked[category];
+b.onclick=()=>start(i);
+box.appendChild(b);
+}
+}
+function start(l){
+level=l;index=0;points=0;
+questions=[...data[category]];
+show("game");
+draw();
+}
+function draw(){
+let q=questions[index];
+document.getElementById("questionNumber").textContent="السؤال "+(index+1)+" من 10";
+document.getElementById("score").textContent="النقاط: "+points;
+document.getElementById("question").textContent=q[0];
+document.getElementById("feedback").textContent="";
+document.getElementById("next").style.display="none";
+let box=document.getElementById("answers");
+box.innerHTML="";
+q[1].forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="answer";
+b.textContent=a;
+b.onclick=()=>answer(i,b);
+box.appendChild(b);
+});
+}
+function answer(n,button){
+let q=questions[index];
+let buttons=document.querySelectorAll(".answer");
+buttons.forEach(b=>b.disabled=true);
+if(n===q[2]){
+points++;
+button.classList.add("good");
+document.getElementById("feedback").textContent="إجابة صحيحة 🌟";
+}else{
+points--;
+button.classList.add("bad");
+buttons[q[2]].classList.add("good");
+document.getElementById("feedback").textContent="إجابة خاطئة";
+}
+document.getElementById("score").textContent="النقاط: "+points;
+document.getElementById("next").style.display="inline-block";
+document.getElementById("next").textContent=index===9?"النتيجة":"التالي";
+}
+function nextQuestion(){
+index++;
+if(index<10)draw();
+else result();
+}
+function result(){
+show("result");
+document.getElementById("resultScore").textContent="نتيجتك: "+points+" من 10";
+let passed=points>=7;
+document.getElementById("resultMessage").textContent=passed?"مبروك! اجتزت المستوى 🏆":"حاولي مرة أخرى!";
+let b=document.getElementById("unlock");
+b.style.display=passed&&level<5?"inline-block":"none";
+if(passed&&level===5)document.getElementById("resultMessage").textContent="أكملتِ كل مستويات القسم! 🏆";
+}
+function openNext(){
+unlocked[category]=Math.max(unlocked[category],level+1);
+levels();
+}
+</script>
+</body>
+</html>
